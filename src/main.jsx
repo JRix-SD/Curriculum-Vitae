@@ -13,6 +13,7 @@ import './nebula-depth.css';
 import './skills-holo.css';
 import './topbar-nav.css';
 import './project-overlay.css';
+import './responsive-layout.css';
 
 const panels = ['Home', 'About me', 'Skills', 'Projects', 'Education', 'Contact'];
 const rise = { initial: { opacity: 0, y: 13 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 } };

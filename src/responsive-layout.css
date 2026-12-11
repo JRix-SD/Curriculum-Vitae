@@ -1,0 +1,252 @@
+/* Responsive layout and mobile projection geometry. */
+
+@media (max-width: 900px) and (min-width: 621px) {
+  :root {
+    --display-width: min(calc(100vw - 112px), 920px);
+    --display-height: min(calc(100dvh - 154px), 720px);
+  }
+
+  .environment { min-height: 0; }
+  .stage { top: 76px; bottom: 12px; }
+  .display-track {
+    width: var(--display-width);
+    margin-inline: auto;
+  }
+  .hologram {
+    width: 100%;
+    height: var(--display-height);
+    min-height: 0;
+    max-height: none;
+  }
+  .section-content { padding: clamp(24px, 3vw, 36px) clamp(24px, 4vw, 42px); }
+  .intro-layout {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(210px, .9fr);
+    gap: 12px;
+    padding: 28px 24px 48px;
+  }
+  .intro-copy h1 { font-size: clamp(44px, 6.2vw, 62px); }
+  .portrait-stage { transform: scale(.7); transform-origin: center; }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --mobile-topbar-height: 58px;
+    --mobile-nav-height: 64px;
+    --mobile-ray-target-y: calc(100% - var(--mobile-nav-height) - env(safe-area-inset-bottom));
+    --display-width: calc(100vw - 20px);
+    --display-height: min(680px, calc(100dvh - var(--mobile-topbar-height) - var(--mobile-nav-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));
+    --content-gutter: 14px;
+  }
+
+  html, body, #root { width: 100%; height: 100%; overflow: hidden; }
+  .environment { width: 100%; height: 100dvh; min-height: 0; overflow: hidden; }
+  .topbar {
+    height: calc(var(--mobile-topbar-height) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-left)) 0 max(14px, env(safe-area-inset-left));
+  }
+  .wordmark { gap: 8px; }
+  .brand-glyph { font-size: 26px; }
+  .brand-name { font-size: 8px; letter-spacing: .1em; }
+  .brand-name i { font-size: 6.5px; }
+  .theme-toggle { gap: 6px; padding-block: 8px; }
+  .theme-toggle > span:not(.theme-icon):not(.toggle-track) { display: none; }
+
+  .stage {
+    inset-inline: 0;
+    top: calc(var(--mobile-topbar-height) + env(safe-area-inset-top));
+    bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    perspective: none;
+  }
+  .display-track {
+    width: var(--display-width);
+    height: 100%;
+    max-width: none;
+    margin: 0 auto;
+    gap: 0;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hologram {
+    width: 100%;
+    height: var(--display-height);
+    min-height: 0;
+    max-height: none;
+    border-radius: 2px;
+  }
+  .holo-header { height: 34px; flex: 0 0 34px; padding-inline: 10px; font-size: 7px; }
+  .holo-title { gap: 5px; font-size: 7px; letter-spacing: .07em; }
+  .holo-status { gap: 4px; font-size: 6px; }
+  .holo-footer { height: 30px; flex: 0 0 30px; padding-inline: 10px; font-size: 6px; }
+  .holo-content { min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .section-content { width: 100%; max-width: none; min-height: 100%; padding: 20px var(--content-gutter) 22px; }
+  .section-heading { gap: 10px; margin-bottom: 16px; }
+  .hologram:not(:first-child) .section-heading { min-height: clamp(190px, 43dvh, 280px); }
+  .hologram:not(:first-child) .section-heading h2 { font-size: clamp(34px, 9vw, 48px); line-height: 1; }
+  .hologram:not(:first-child) .contact-content h2 { min-height: 0 !important; font-size: clamp(42px, 11vw, 56px); }
+  .about-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .stack-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .timeline-item { grid-template-columns: 58px minmax(0, 1fr); gap: 9px; }
+  .timeline-number { display: none; }
+  .timeline-type { grid-column: 2; }
+  .learning-card { flex-wrap: wrap; align-items: flex-start; }
+  .learning-live { margin-left: auto; }
+  .contact-content { padding: 32px 18px 20px; }
+  .profile-detail b { overflow-wrap: anywhere; }
+  .projects-list, .stack-card, .timeline-body { min-width: 0; }
+
+  .intro-layout {
+    width: 100%;
+    max-width: none;
+    min-height: 100%;
+    padding: 18px 15px 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .intro-copy { width: 100%; max-width: none; padding-top: 0; }
+  .intro-copy h1 { max-width: 100%; margin: 14px 0 12px; font-size: clamp(32px, 9vw, 48px); line-height: .98; }
+  .intro-copy .eyebrow { font-size: 7px; letter-spacing: .1em; }
+  .intro-copy .lede { max-width: 100%; font-size: 12px; line-height: 1.62; }
+  .intro-actions { width: 100%; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .intro-actions .pill-button { min-height: 38px; padding: 9px 11px; font-size: 9px; white-space: nowrap; }
+  .portrait-stage { right: -90px; bottom: 12px; transform: scale(.38); transform-origin: bottom right; opacity: .14; pointer-events: none; }
+  .intro-bottom { left: 15px; right: 12px; bottom: 10px; gap: 6px; font-size: 6px; }
+
+  /* Compact, touch-friendly section bar across the bottom of the display. */
+  .bottom-nav {
+    position: absolute;
+    top: auto;
+    right: 10px;
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    left: 10px;
+    width: auto;
+    min-width: 0;
+    height: 54px;
+    padding: 3px 4px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: stretch;
+    gap: 0;
+    transform: none;
+  }
+  .bottom-nav .nav-count, .bottom-nav .nav-controls { display: none; }
+  .bottom-nav .nav-indicators {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1px;
+  }
+  .bottom-nav .nav-indicators button {
+    width: auto !important;
+    min-width: 0;
+    min-height: 44px;
+    height: 46px;
+    flex: 1 1 0;
+    padding: 2px 1px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    transform: none;
+  }
+  .bottom-nav .nav-indicators button i { order: 1; width: 7px; height: 2px; flex: none; }
+  .bottom-nav .nav-indicators button.selected i { width: 13px; }
+  .bottom-nav .nav-label,
+  .bottom-nav .nav-indicators button.selected .nav-label,
+  .bottom-nav .nav-indicators button:hover .nav-label,
+  .bottom-nav .nav-indicators button:focus-visible .nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(6px, 1.8vw, 7px);
+    line-height: 1.1;
+    text-overflow: clip;
+    white-space: nowrap;
+    transform: none;
+  }
+  .bottom-nav .nav-label::after { display: none; content: none; }
+  .bottom-nav .nav-indicators button.selected { box-shadow: inset 0 -1px var(--cyan); }
+
+  /* Section beams meet the card from the lower-left viewport corner. */
+  .projector-rays {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    perspective-origin: 0 100%;
+    opacity: .78;
+    filter: none;
+  }
+  .projector-rays i {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 100%;
+    background: linear-gradient(45deg, color-mix(in srgb, var(--cyan) 24%, transparent), color-mix(in srgb, var(--blue) 10%, transparent) 42%, transparent 82%);
+  }
+  .projector-rays i:nth-child(1) { clip-path: polygon(0 100%, 44% var(--mobile-ray-target-y), 50% var(--mobile-ray-target-y)); }
+  .projector-rays i:nth-child(2) { clip-path: polygon(0 100%, 34% var(--mobile-ray-target-y), 60% var(--mobile-ray-target-y)); }
+  .projector-rays i:nth-child(3) { clip-path: polygon(0 100%, 24% var(--mobile-ray-target-y), 73% var(--mobile-ray-target-y)); }
+  .projector-rays i:nth-child(4) { clip-path: polygon(0 100%, 13% var(--mobile-ray-target-y), 86% var(--mobile-ray-target-y)); }
+  .projector-rays i:nth-child(5) { clip-path: polygon(0 100%, 3% var(--mobile-ray-target-y), 97% var(--mobile-ray-target-y)); }
+  .environment.is-lit .projector-rays { animation: mobile-section-ray-on .72s ease-out both; }
+  @keyframes mobile-section-ray-on { from { opacity: 0; } to { opacity: .78; } }
+
+  /* The navigation beam fan starts at the upper-right and lands on the nav bar. */
+  .nav-projector-rays {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    perspective-origin: 100% 0;
+    opacity: .64;
+    mix-blend-mode: screen;
+    filter: none;
+  }
+  .nav-projector-rays i {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 100% 0;
+    background: linear-gradient(225deg, color-mix(in srgb, var(--cyan) 25%, transparent), color-mix(in srgb, var(--blue) 10%, transparent) 42%, transparent 80%);
+  }
+  .nav-projector-rays i:nth-child(1) { clip-path: polygon(100% 0, 61% var(--mobile-ray-target-y), 70% var(--mobile-ray-target-y)); }
+  .nav-projector-rays i:nth-child(2) { clip-path: polygon(100% 0, 47% var(--mobile-ray-target-y), 74% var(--mobile-ray-target-y)); }
+  .nav-projector-rays i:nth-child(3) { clip-path: polygon(100% 0, 31% var(--mobile-ray-target-y), 84% var(--mobile-ray-target-y)); }
+  .nav-projector-rays i:nth-child(4) { clip-path: polygon(100% 0, 15% var(--mobile-ray-target-y), 94% var(--mobile-ray-target-y)); }
+  .nav-projector-rays i:nth-child(5) { clip-path: polygon(100% 0, 2% var(--mobile-ray-target-y), 100% var(--mobile-ray-target-y)); }
+  .environment.is-transitioning .projector-rays,
+  .environment.is-transitioning .nav-projector-rays { opacity: 0; }
+  :root[data-theme="light"] .projector-rays,
+  :root[data-theme="light"] .nav-projector-rays { opacity: .58; mix-blend-mode: multiply; }
+
+  @media (max-height: 480px) {
+    :root { --mobile-topbar-height: 46px; --mobile-nav-height: 56px; }
+    .brand-name i { display: none; }
+    .bottom-nav { height: 48px; }
+    .bottom-nav .nav-indicators button { min-height: 38px; height: 40px; }
+    .intro-layout { padding-top: 10px; }
+    .intro-copy h1 { margin-block: 9px; font-size: clamp(27px, 8vw, 38px); }
+    .intro-copy .lede { font-size: 11px; }
+    .intro-actions { margin-top: 9px; }
+    .portrait-stage { opacity: .08; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .environment.is-lit .projector-rays { animation: none; }
+  .projector-rays, .projector-rays i,
+  .nav-projector-rays, .nav-projector-rays i { transition: none; }
+}
