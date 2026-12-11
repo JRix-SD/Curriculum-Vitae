@@ -1,0 +1,159 @@
+/* Center each display and hide neighboring panels from the viewport. */
+.display-track { margin-left: calc((100vw - min(84vw, 1020px)) / 2); }
+.stage { overflow: hidden; }
+.hologram.is-inactive { visibility: hidden; opacity: 0; pointer-events: none; }
+
+/* The projector sits below the screens and sends light upward. */
+.projector-rays {
+  z-index: 5;
+  top: auto;
+  bottom: 0;
+  left: 50vw;
+  height: calc((100vh - min(70vh, 704px)) / 2);
+}
+.projector-rays i { clip-path: polygon(0 0, 100% 0, 50.3% 100%, 49.7% 100%); }
+
+/* Keep direct section buttons visible and compact in the top navigation. */
+.bottom-nav { top: 84px; bottom: auto; gap: 13px; padding: 6px 9px; }
+.bottom-nav .nav-indicators { gap: 2px; }
+.bottom-nav .nav-indicators button {
+  width: auto;
+  min-width: 44px;
+  height: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.bottom-nav .nav-label {
+  position: static;
+  transform: none;
+  opacity: 1;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: 7px var(--mono);
+  color: var(--muted);
+}
+.bottom-nav .nav-indicators button.selected .nav-label { color: var(--cyan); }
+.bottom-nav .nav-indicators button:hover .nav-label,
+.bottom-nav .nav-indicators button:focus-visible .nav-label { transform: none; }
+
+@media (min-width: 1400px) {
+  .display-track { margin-left: calc((100vw - 1020px) / 2); }
+  .projector-rays { height: calc((100vh - 72vh) / 2); }
+}
+@media (max-width: 900px) {
+  .display-track { margin-left: 6vw; }
+  .projector-rays { height: calc((100vh - min(72vh, 700px)) / 2); }
+  .bottom-nav { top: 80px; }
+}
+@media (max-width: 620px) {
+  .display-track { margin-left: 5vw; }
+  .projector-rays { height: 99px; }
+  .bottom-nav { top: 63px; gap: 7px; padding: 5px 7px; }
+  .bottom-nav .nav-indicators { gap: 1px; }
+  .bottom-nav .nav-indicators button { min-width: 33px; }
+  .bottom-nav .nav-label { font-size: 0; }
+  .bottom-nav .nav-label::after { font: 7px var(--mono); }
+  .bottom-nav .nav-indicators button:nth-child(1) .nav-label::after { content: '01'; }
+  .bottom-nav .nav-indicators button:nth-child(2) .nav-label::after { content: '02'; }
+  .bottom-nav .nav-indicators button:nth-child(3) .nav-label::after { content: '03'; }
+  .bottom-nav .nav-indicators button:nth-child(4) .nav-label::after { content: '04'; }
+  .bottom-nav .nav-indicators button:nth-child(5) .nav-label::after { content: '05'; }
+  .bottom-nav .nav-indicators button:nth-child(6) .nav-label::after { content: '06'; }
+  .environment-label { top: 112px; }
+}
+@media (max-height: 740px) and (min-width: 621px) {
+  .bottom-nav { top: 78px; bottom: auto; }
+  .projector-rays { height: calc((100vh - 68vh) / 2); }
+}
+
+/* Displays materialize in place after a short projector blackout. */
+.display-track {
+  display: grid;
+  width: min(84vw, 1020px);
+  margin-inline: auto;
+  gap: 0;
+  transform: none !important;
+  transition: none !important;
+}
+.hologram { grid-area: 1 / 1; }
+.hologram.is-inactive { transform: none; }
+.environment.is-transitioning .hologram { opacity: 0; transition: opacity .14s ease; }
+.hologram.is-materializing { animation: materialize .3s ease-out both; }
+.bottom-nav {
+  top: 50%;
+  bottom: auto;
+  left: 18px;
+  right: auto;
+  transform: translateY(-50%);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 9px 7px;
+}
+.bottom-nav .nav-count, .bottom-nav .nav-controls { display: none; }
+.bottom-nav .nav-indicators { flex-direction: column; align-items: stretch; gap: 3px; }
+.bottom-nav .nav-indicators button {
+  width: 82px;
+  min-width: 0;
+  height: 27px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 6px;
+}
+.bottom-nav .nav-indicators button i { order: -1; width: 7px; height: 2px; flex: none; }
+.bottom-nav .nav-indicators button.selected i { width: 11px; }
+.bottom-nav .nav-label { font-size: 7px; white-space: nowrap; }
+
+/* A few individual beams shimmer independently; the rest stay steady. */
+.projector-rays i:nth-child(2) { animation: ray-shimmer 4.2s ease-in-out infinite; }
+.projector-rays i:nth-child(4) { animation: ray-shimmer 5.7s ease-in-out -2.8s infinite; }
+@keyframes ray-shimmer {
+  0%, 17%, 24%, 63%, 100% { opacity: .28; }
+  20% { opacity: .08; }
+  22% { opacity: .38; }
+  67% { opacity: .14; }
+  70% { opacity: .3; }
+}
+:root[data-theme=light] {
+  --border: rgba(37, 94, 119, .46);
+  --border-hot: rgba(14, 91, 122, .82);
+  --cyan: #08728d;
+  --blue: #326f9e;
+}
+:root[data-theme=light] .projector-rays i {
+  background: linear-gradient(180deg, rgba(42, 97, 124, .13), rgba(24, 78, 111, .07));
+}
+@media (max-width: 900px) {
+  .display-track { width: 88vw; }
+  .bottom-nav { left: 6px; padding: 7px 3px; }
+  .bottom-nav .nav-indicators button { width: 36px; padding: 0 4px; justify-content: center; }
+  .bottom-nav .nav-label { font-size: 0; }
+  .bottom-nav .nav-label::after { font: 7px var(--mono); }
+  .bottom-nav .nav-indicators button:nth-child(1) .nav-label::after { content: '01'; }
+  .bottom-nav .nav-indicators button:nth-child(2) .nav-label::after { content: '02'; }
+  .bottom-nav .nav-indicators button:nth-child(3) .nav-label::after { content: '03'; }
+  .bottom-nav .nav-indicators button:nth-child(4) .nav-label::after { content: '04'; }
+  .bottom-nav .nav-indicators button:nth-child(5) .nav-label::after { content: '05'; }
+  .bottom-nav .nav-indicators button:nth-child(6) .nav-label::after { content: '06'; }
+}
+@media (max-width: 620px) {
+  .display-track { width: 78vw; }
+  .projector-rays { width: 78vw; }
+  .bottom-nav { left: 3px; padding: 7px 3px; }
+  .bottom-nav .nav-indicators button { width: 36px; padding: 0 4px; justify-content: center; }
+  .bottom-nav .nav-label { font-size: 0; }
+  .bottom-nav .nav-label::after { font: 7px var(--mono); }
+  .bottom-nav .nav-indicators button:nth-child(1) .nav-label::after { content: '01'; }
+  .bottom-nav .nav-indicators button:nth-child(2) .nav-label::after { content: '02'; }
+  .bottom-nav .nav-indicators button:nth-child(3) .nav-label::after { content: '03'; }
+  .bottom-nav .nav-indicators button:nth-child(4) .nav-label::after { content: '04'; }
+  .bottom-nav .nav-indicators button:nth-child(5) .nav-label::after { content: '05'; }
+  .bottom-nav .nav-indicators button:nth-child(6) .nav-label::after { content: '06'; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projector-rays i { animation: none !important; }
+}

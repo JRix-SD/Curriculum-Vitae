@@ -1,0 +1,47 @@
+/*
+ * Nav label alignment — per-button skew.
+ *
+ * Each button has a unique parallelogram angle computed in JS and passed as
+ * --btn-skew (degrees). The bar `i` and label text are skewed by that exact
+ * amount so they run parallel to their own button's top/bottom edges.
+ */
+
+.bottom-nav .nav-indicators button {
+  align-items: center;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 0 10px 0 14px;
+}
+
+/* Apply the per-button skew to both the bar and the label */
+.bottom-nav .nav-indicators button i,
+.bottom-nav .nav-label {
+  transform: skewY(var(--btn-skew, 0deg));
+  display: inline-block;
+}
+
+/* Keep the transform on all interaction states */
+.bottom-nav .nav-indicators button.selected .nav-label,
+.bottom-nav .nav-indicators button:hover .nav-label,
+.bottom-nav .nav-indicators button:focus-visible .nav-label {
+  transform: skewY(var(--btn-skew, 0deg));
+}
+
+/* On tablet/mobile buttons are centered icon-only — no skew needed */
+@media (max-width: 900px) {
+  .bottom-nav .nav-indicators button {
+    padding: 0 4px;
+    justify-content: center;
+    gap: 0;
+  }
+  .bottom-nav .nav-indicators button i,
+  .bottom-nav .nav-label {
+    transform: none;
+  }
+  .bottom-nav .nav-indicators button.selected .nav-label,
+  .bottom-nav .nav-indicators button:hover .nav-label,
+  .bottom-nav .nav-indicators button:focus-visible .nav-label {
+    transform: none;
+  }
+}

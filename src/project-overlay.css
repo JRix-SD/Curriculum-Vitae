@@ -1,0 +1,634 @@
+/* ═══════════════════════════════════════════════════════════
+   PROJECT OVERLAY — hologram-style floating panel
+   Same glass token vocabulary as main panels, but smaller.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Backdrop (click-away) ───────────────────────────────── */
+.proj-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, .18);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: proj-fade-in .22s var(--ease, ease) both;
+}
+
+/* ── Overlay panel ───────────────────────────────────────── */
+.proj-overlay {
+  position: fixed;
+  z-index: 91;
+  /* centre on screen */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 2px;
+
+  /* ── glass surface ── */
+  background: color-mix(in srgb, var(--bg, #0a0d14) 82%, var(--cyan, #22d3ee) 4%);
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 32%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cyan, #22d3ee) 10%, transparent),
+    0 8px 32px rgba(0, 0, 0, .55),
+    0 2px 8px rgba(0, 0, 0, .4),
+    inset 0 0 60px rgba(34, 211, 238, .03);
+
+  animation: proj-rise .28s var(--ease, ease) both;
+  overflow: hidden;
+}
+
+/* entrance animations */
+@keyframes proj-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes proj-rise {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 18px)) scale(.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.proj-overlay.is-closing,
+.proj-backdrop.is-closing {
+  animation: proj-close .2s var(--ease, ease) both;
+  pointer-events: none;
+}
+@keyframes proj-close {
+  to { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(.97); }
+}
+.proj-backdrop.is-closing {
+  animation: proj-fade-out .2s var(--ease, ease) both;
+}
+@keyframes proj-fade-out {
+  to { opacity: 0; }
+}
+
+/* ── Corner accents ──────────────────────────────────────── */
+.proj-overlay::before,
+.proj-overlay::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--cyan, #22d3ee);
+  border-style: solid;
+  opacity: .7;
+  pointer-events: none;
+  z-index: 1;
+}
+.proj-overlay::before {
+  top: 4px; left: 4px;
+  border-width: 1px 0 0 1px;
+}
+.proj-overlay::after {
+  bottom: 4px; right: 4px;
+  border-width: 0 1px 1px 0;
+}
+
+/* ── Overlay header ──────────────────────────────────────── */
+.proj-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 18%, transparent);
+  background: color-mix(in srgb, var(--bg, #0a0d14) 60%, var(--cyan, #22d3ee) 6%);
+  flex-shrink: 0;
+}
+.proj-header-led {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan, #22d3ee);
+  box-shadow: 0 0 6px var(--cyan, #22d3ee);
+  animation: proj-pulse 2.4s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes proj-pulse {
+  0%, 100% { opacity: .6; }
+  50%       { opacity: 1; }
+}
+.proj-header-title {
+  flex: 1;
+  font-family: var(--mono, monospace);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  color: var(--cyan, #22d3ee);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.proj-header-title strong {
+  color: var(--text-strong, #fff);
+  margin-left: 6px;
+  font-size: .75rem;
+  letter-spacing: .06em;
+}
+.proj-close-btn {
+  flex-shrink: 0;
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 25%, transparent);
+  border-radius: 2px;
+  color: var(--muted, #8ca0b8);
+  cursor: pointer;
+  font-size: .85rem;
+  line-height: 1;
+  transition: color .15s, border-color .15s, background .15s;
+  padding: 0;
+}
+.proj-close-btn:hover {
+  color: var(--cyan, #22d3ee);
+  border-color: var(--cyan, #22d3ee);
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 10%, transparent);
+}
+
+/* ── Scrollable content area ─────────────────────────────── */
+.proj-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--cyan, #22d3ee) 30%, transparent) transparent;
+}
+.proj-body::-webkit-scrollbar { width: 4px; }
+.proj-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 30%, transparent);
+  border-radius: 2px;
+}
+
+/* ── Overlay footer ──────────────────────────────────────── */
+.proj-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 12%, transparent);
+  background: color-mix(in srgb, var(--bg, #0a0d14) 70%, transparent);
+  flex-shrink: 0;
+  font-family: var(--mono, monospace);
+  font-size: .6rem;
+  letter-spacing: .1em;
+  color: var(--muted, #8ca0b8);
+  text-transform: uppercase;
+}
+.proj-footer-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--cyan, #22d3ee);
+  opacity: .5;
+  display: inline-block;
+  margin-right: 5px;
+}
+/* scanline overlay */
+.proj-overlay .proj-scanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 3px,
+    rgba(0, 0, 0, .07) 3px,
+    rgba(0, 0, 0, .07) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* calculator gets extra width for the side-by-side layout */
+.proj-overlay.calc-overlay {
+  width: min(680px, calc(100vw - 32px));
+  height: min(520px, calc(100vh - 64px));
+}
+/* make the body a flex row so calc-app can stretch side by side */
+.proj-overlay.calc-overlay .proj-body {
+  display: flex;
+  flex-direction: row;
+  padding: 16px;
+  overflow: hidden;    /* body itself doesn't scroll — history column does */
+  flex: 1;
+  min-height: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CALCULATOR APP
+   ═══════════════════════════════════════════════════════════ */
+.calc-app {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: stretch;
+  flex: 1;             /* fill the proj-body row */
+  min-height: 0;
+}
+
+/* left column: display + keypad — fixed width */
+.calc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 320px;        /* fixed keypad width */
+}
+
+/* right column: history — exactly half the keypad width = 160px */
+.calc-side {
+  flex: 0 0 160px;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.calc-side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono, monospace);
+  font-size: .62rem;
+  letter-spacing: .12em;
+  color: var(--cyan, #22d3ee);
+  text-transform: uppercase;
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 18%, transparent);
+  white-space: nowrap;
+}
+.calc-side-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calc-side-toggle {
+  background: none;
+  border: none;
+  color: var(--cyan, #22d3ee);
+  cursor: pointer;
+  font-size: .68rem;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: .7;
+  transition: opacity .15s;
+  display: flex;
+  align-items: center;
+}
+.calc-side-toggle:hover { opacity: 1; }
+.calc-display {
+  background: color-mix(in srgb, var(--bg, #0a0d14) 90%, var(--cyan, #22d3ee) 2%);
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 20%, transparent);
+  border-radius: 2px;
+  padding: 14px 16px 10px;
+  text-align: right;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.calc-expression {
+  font-family: var(--mono, monospace);
+  font-size: .72rem;
+  color: var(--muted, #8ca0b8);
+  min-height: 1.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: .04em;
+}
+.calc-value {
+  font-family: var(--mono, monospace);
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--cyan, #22d3ee);
+  letter-spacing: .03em;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--cyan, #22d3ee) 50%, transparent);
+}
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.calc-btn {
+  font-family: var(--mono, monospace);
+  font-size: .88rem;
+  padding: 13px 6px;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 16%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface, #111827) 80%, transparent);
+  color: var(--text, #c8d6e8);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s, box-shadow .12s;
+  letter-spacing: .04em;
+  user-select: none;
+}
+.calc-btn:hover {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 12%, var(--surface, #111827));
+  border-color: color-mix(in srgb, var(--cyan, #22d3ee) 40%, transparent);
+  color: var(--cyan, #22d3ee);
+}
+.calc-btn:active {
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--cyan, #22d3ee) 20%, transparent);
+}
+.calc-btn.op  {
+  color: var(--cyan, #22d3ee);
+  border-color: color-mix(in srgb, var(--cyan, #22d3ee) 28%, transparent);
+}
+.calc-btn.eq  {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 18%, var(--surface, #111827));
+  color: var(--cyan, #22d3ee);
+  border-color: color-mix(in srgb, var(--cyan, #22d3ee) 50%, transparent);
+  font-size: 1rem;
+}
+.calc-btn.eq:hover {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 28%, var(--surface, #111827));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cyan, #22d3ee) 25%, transparent);
+}
+.calc-btn.clear {
+  color: color-mix(in srgb, #f87171 85%, var(--cyan, #22d3ee));
+  border-color: color-mix(in srgb, #f87171 25%, transparent);
+}
+.calc-btn.clear:hover {
+  background: color-mix(in srgb, #f87171 10%, var(--surface, #111827));
+  border-color: color-mix(in srgb, #f87171 50%, transparent);
+}
+.calc-btn.span2 { grid-column: span 2; }
+
+/* collapsed state — show just the header strip */
+.calc-side-collapsed-btn {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--mono, monospace);
+  font-size: .58rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cyan, #22d3ee);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 18%, transparent);
+  border-radius: 2px;
+  padding: 8px 4px;
+  cursor: pointer;
+  opacity: .7;
+  transition: opacity .15s, border-color .15s;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+.calc-side-collapsed-btn:hover {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--cyan, #22d3ee) 45%, transparent);
+}
+.calc-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 14%, transparent);
+  border-radius: 2px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--cyan, #22d3ee) 25%, transparent) transparent;
+  background: color-mix(in srgb, var(--bg, #0a0d14) 92%, var(--cyan, #22d3ee) 2%);
+}
+.calc-history::-webkit-scrollbar { width: 4px; }
+.calc-history::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 5%, transparent);
+  border-radius: 2px;
+}
+.calc-history::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 30%, transparent);
+  border-radius: 2px;
+}
+.calc-history::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 45%, transparent);
+}
+.calc-hist-entry {
+  font-family: var(--mono, monospace);
+  font-size: .64rem;
+  letter-spacing: .03em;
+  color: var(--muted, #8ca0b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 28px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 7%, transparent);
+  flex-shrink: 0;
+}
+.calc-hist-entry:last-child {
+  color: var(--text, #c8d6e8);
+  border-bottom: none;
+  font-weight: 500;
+}
+.calc-hist-empty {
+  font-family: var(--mono, monospace);
+  font-size: .62rem;
+  color: color-mix(in srgb, var(--muted, #8ca0b8) 45%, transparent);
+  letter-spacing: .08em;
+  text-align: center;
+  padding: 16px 0;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ROCK PAPER SCISSORS APP
+   ═══════════════════════════════════════════════════════════ */
+.rps-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.rps-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 18%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.rps-score-cell {
+  flex: 1;
+  padding: 10px 8px;
+  text-align: center;
+  background: color-mix(in srgb, var(--bg, #0a0d14) 90%, var(--cyan, #22d3ee) 2%);
+}
+.rps-score-cell + .rps-score-cell {
+  border-left: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 14%, transparent);
+}
+.rps-score-label {
+  font-family: var(--mono, monospace);
+  font-size: .6rem;
+  letter-spacing: .12em;
+  color: var(--muted, #8ca0b8);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.rps-score-num {
+  font-family: var(--mono, monospace);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--cyan, #22d3ee);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--cyan, #22d3ee) 50%, transparent);
+  line-height: 1;
+}
+.rps-score-num.tie  { color: var(--muted, #8ca0b8); text-shadow: none; }
+.rps-score-num.win  { color: var(--cyan, #22d3ee); text-shadow: 0 0 14px color-mix(in srgb, var(--cyan, #22d3ee) 45%, transparent); }
+.rps-score-num.lose { color: color-mix(in srgb, var(--cyan, #22d3ee) 50%, var(--muted, #8ca0b8)); text-shadow: none; }
+
+.rps-arena {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+  gap: 10px;
+}
+.rps-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.rps-side-label {
+  font-family: var(--mono, monospace);
+  font-size: .62rem;
+  letter-spacing: .12em;
+  color: var(--muted, #8ca0b8);
+  text-transform: uppercase;
+}
+.rps-choice-display {
+  font-size: 2.4rem;
+  line-height: 1;
+  min-height: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cyan, #22d3ee) 40%, transparent));
+}
+.rps-vs {
+  font-family: var(--mono, monospace);
+  font-size: .72rem;
+  letter-spacing: .14em;
+  color: var(--muted, #8ca0b8);
+  align-self: center;
+  padding: 0 4px;
+}
+.rps-result-msg {
+  font-family: var(--mono, monospace);
+  font-size: .78rem;
+  letter-spacing: .1em;
+  text-align: center;
+  min-height: 1.4em;
+  text-transform: uppercase;
+  transition: color .2s;
+}
+.rps-result-msg.win  { color: var(--cyan, #22d3ee); text-shadow: 0 0 10px color-mix(in srgb, var(--cyan, #22d3ee) 35%, transparent); }
+.rps-result-msg.lose { color: var(--muted, #8ca0b8); text-shadow: none; }
+.rps-result-msg.tie  { color: color-mix(in srgb, var(--muted, #8ca0b8) 70%, var(--cyan, #22d3ee)); }
+
+.rps-choices {
+  display: flex;
+  gap: 10px;
+}
+.rps-choice-btn {
+  font-size: 1.6rem;
+  width: 60px; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 20%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface, #111827) 80%, transparent);
+  cursor: pointer;
+  transition: background .12s, border-color .15s, transform .12s, box-shadow .12s;
+  user-select: none;
+}
+.rps-choice-btn:hover {
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 12%, var(--surface, #111827));
+  border-color: color-mix(in srgb, var(--cyan, #22d3ee) 50%, transparent);
+  transform: translateY(-2px) scale(1.07);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--cyan, #22d3ee) 18%, transparent);
+}
+.rps-choice-btn:active { transform: scale(.96); }
+.rps-choice-btn.selected {
+  border-color: var(--cyan, #22d3ee);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cyan, #22d3ee) 30%, transparent);
+}
+.rps-reset-btn {
+  font-family: var(--mono, monospace);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 28%, transparent);
+  border-radius: 2px;
+  color: var(--muted, #8ca0b8);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.rps-reset-btn:hover {
+  color: var(--cyan, #22d3ee);
+  border-color: var(--cyan, #22d3ee);
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 8%, transparent);
+}
+
+/* Keep the keypad full-width on compact screens and size History to half its width. */
+@media (max-width: 900px) {
+  .proj-overlay.calc-overlay .calc-app {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .proj-overlay.calc-overlay .calc-main {
+    width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+  .proj-overlay.calc-overlay .calc-side {
+    width: 50%;
+    max-width: 50%;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0;
+    align-self: flex-start;
+  }
+}
+/* Let the keypad and display use the released column when History is collapsed. */
+@media (min-width: 901px) {
+  .proj-overlay.calc-overlay .calc-app.is-history-collapsed .calc-main {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+/* Keep the keypad in two grid columns and History in the third. */
+.proj-overlay.calc-overlay .calc-app {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+.proj-overlay.calc-overlay .calc-main {
+  width: auto;
+  min-width: 0;
+  flex: none;
+}
+.proj-overlay.calc-overlay .calc-side {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  flex: none;
+}
+.proj-overlay.calc-overlay .calc-app.is-history-collapsed {
+  grid-template-columns: minmax(0, 1fr) auto;
+}

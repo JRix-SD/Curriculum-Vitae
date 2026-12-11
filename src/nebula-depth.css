@@ -1,0 +1,377 @@
+/*
+ * Nebula Depth — Option C visual upgrade
+ * Painterly aurora atmosphere, section-tinted panel vignettes,
+ * shimmer on the hero name, and a richer floating nav pill.
+ * Layered on top of all existing styles; no breakage to existing tokens.
+ */
+
+/* ─── 1. Aurora background layers ─────────────────────────────────────────── */
+
+/* Three slow-drifting radial blobs sit behind everything */
+.aurora-a,
+.aurora-b,
+.aurora-c {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.aurora-a {
+  width: min(90vw, 1100px);
+  height: min(72vw, 820px);
+  left: -8%;
+  top: -18%;
+  background: radial-gradient(ellipse,
+    rgba(68, 42, 190, .22) 0%,
+    rgba(93, 52, 210, .14) 28%,
+    rgba(130, 70, 190, .08) 52%,
+    transparent 72%);
+  filter: blur(72px);
+  animation: aurora-drift-a 38s ease-in-out infinite alternate;
+}
+
+.aurora-b {
+  width: min(80vw, 980px);
+  height: min(62vw, 740px);
+  right: -12%;
+  bottom: -14%;
+  background: radial-gradient(ellipse,
+    rgba(200, 110, 42, .14) 0%,
+    rgba(190, 90, 60, .09) 32%,
+    rgba(160, 80, 120, .06) 54%,
+    transparent 72%);
+  filter: blur(80px);
+  animation: aurora-drift-b 44s ease-in-out -14s infinite alternate;
+}
+
+.aurora-c {
+  width: min(70vw, 860px);
+  height: min(58vw, 680px);
+  left: 28%;
+  top: 14%;
+  background: radial-gradient(ellipse,
+    rgba(28, 170, 200, .13) 0%,
+    rgba(40, 140, 190, .09) 36%,
+    rgba(60, 110, 180, .05) 56%,
+    transparent 74%);
+  filter: blur(64px);
+  animation: aurora-drift-c 32s ease-in-out -6s infinite alternate;
+}
+
+@keyframes aurora-drift-a {
+  from { transform: translate3d(-3vw, -2vh, 0) scale(.93) rotate(-3deg); opacity: .72; }
+  to   { transform: translate3d(4vw,  3vh, 0) scale(1.07) rotate(3deg);  opacity: 1; }
+}
+@keyframes aurora-drift-b {
+  from { transform: translate3d(2vw,  1vh, 0) scale(1.04) rotate(2deg);  opacity: .68; }
+  to   { transform: translate3d(-4vw, -3vh, 0) scale(.92) rotate(-4deg); opacity: .96; }
+}
+@keyframes aurora-drift-c {
+  from { transform: translate3d(-2vw, 2vh, 0) scale(.96) rotate(1deg);  opacity: .58; }
+  to   { transform: translate3d(3vw, -2vh, 0) scale(1.06) rotate(-2deg); opacity: .88; }
+}
+
+/* Light mode: softer aurora tints */
+:root[data-theme="light"] .aurora-a {
+  background: radial-gradient(ellipse,
+    rgba(80, 50, 180, .08) 0%,
+    rgba(100, 60, 170, .05) 36%,
+    transparent 68%);
+  mix-blend-mode: multiply;
+}
+:root[data-theme="light"] .aurora-b {
+  background: radial-gradient(ellipse,
+    rgba(190, 100, 40, .06) 0%,
+    rgba(170, 80, 70, .04) 36%,
+    transparent 68%);
+  mix-blend-mode: multiply;
+}
+:root[data-theme="light"] .aurora-c {
+  background: radial-gradient(ellipse,
+    rgba(14, 130, 160, .07) 0%,
+    rgba(30, 110, 150, .04) 36%,
+    transparent 68%);
+  mix-blend-mode: multiply;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-a,
+  .aurora-b,
+  .aurora-c { animation: none !important; }
+}
+
+
+/* ─── 2. Panel section vignettes (subtle per-section inner glow color) ───── */
+
+/* Each panel picks up a faint inner colour from its section's personality */
+.hologram.is-active .holo-content {
+  position: relative;
+}
+
+/* Home — warm golden hint */
+.hologram:nth-child(1).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(200, 170, 60, .04),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+/* About — cool teal */
+.hologram:nth-child(2).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(40, 200, 200, .05),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+/* Skills — blue-violet */
+.hologram:nth-child(3).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(90, 80, 220, .05),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+/* Projects — amber */
+.hologram:nth-child(4).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(210, 140, 50, .04),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+/* Education — deep violet */
+.hologram:nth-child(5).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(120, 60, 200, .05),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+/* Contact — magenta-pink */
+.hologram:nth-child(6).is-active {
+  box-shadow:
+    0 28px 76px rgba(0,0,0,.34),
+    0 0 48px color-mix(in srgb, var(--cyan) 15%, transparent),
+    inset 0 0 80px rgba(190, 60, 120, .05),
+    inset 0 1px rgba(220, 255, 255, .13);
+}
+
+
+/* ─── 3. Hero name shimmer ─────────────────────────────────────────────────── */
+
+.intro-copy h1 {
+  position: relative;
+}
+
+/* The shimmer runs across the whole h1 as a masked highlight band */
+.intro-copy h1::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(174, 247, 255, .18) 38%,
+    rgba(255, 255, 255, .34) 50%,
+    rgba(174, 247, 255, .16) 62%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  background-position: -100% 0;
+  animation: hero-shimmer 7s cubic-bezier(.4, 0, .6, 1) 1.4s infinite;
+  mix-blend-mode: overlay;
+  border-radius: inherit;
+}
+
+@keyframes hero-shimmer {
+  0%   { background-position: -100% 0; opacity: 0; }
+  8%   { opacity: 1; }
+  52%  { background-position: 180% 0; opacity: .8; }
+  60%  { opacity: 0; }
+  100% { background-position: 180% 0; opacity: 0; }
+}
+
+:root[data-theme="light"] .intro-copy h1::after {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(10, 90, 120, .08) 38%,
+    rgba(14, 110, 145, .16) 50%,
+    rgba(10, 90, 120, .07) 62%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  background-position: -100% 0;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-copy h1::after { animation: none !important; opacity: 0 !important; }
+}
+
+
+/* ─── 4. Richer bottom nav pill ───────────────────────────────────────────── */
+
+/* Deeper blur, nebula-tinted backdrop, and a glowing selected indicator */
+.bottom-nav {
+  backdrop-filter: blur(32px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(1.4) !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--surface) 88%, rgba(60, 30, 180, .18)),
+    color-mix(in srgb, var(--surface2) 82%, rgba(80, 40, 160, .12))
+  ) !important;
+}
+
+/* Glow on the selected nav tab bar */
+.nav-indicators button.selected i {
+  box-shadow:
+    0 0 10px 2px color-mix(in srgb, var(--cyan) 70%, transparent),
+    0 0 24px 4px color-mix(in srgb, var(--cyan) 30%, transparent) !important;
+  width: 28px !important;
+}
+
+/* Nav count current number — slightly larger, glowing */
+.count-current {
+  font-size: 16px !important;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 80%, transparent);
+}
+
+
+/* ─── 5. Portrait stage orbit animation ───────────────────────────────────── */
+
+.portrait-orbit.orbit-one {
+  animation: orbit-spin-slow 28s linear infinite;
+  transform-origin: center;
+}
+.portrait-orbit.orbit-two {
+  animation: orbit-spin-slow 42s linear reverse infinite;
+  transform-origin: center;
+  animation-delay: -11s;
+}
+
+@keyframes orbit-spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-orbit.orbit-one,
+  .portrait-orbit.orbit-two { animation: none !important; }
+}
+
+
+/* ─── 6. Ambient blobs — extra richness ───────────────────────────────────── */
+
+/* Boost the existing ambient blobs slightly for depth */
+.ambient-one {
+  opacity: .26 !important;
+  filter: blur(68px) !important;
+}
+.ambient-two {
+  opacity: .22 !important;
+  filter: blur(76px) !important;
+}
+
+/* ─── 7. Section heading index ghost number ───────────────────────────────── */
+
+/* Oversized faint index numeral behind each section heading */
+.section-heading {
+  overflow: visible;
+}
+.heading-index {
+  position: relative;
+  font-size: 11px !important;
+}
+.heading-index::before {
+  content: attr(data-ghost);
+  position: absolute;
+  right: 0;
+  top: -48px;
+  font-size: clamp(96px, 11vw, 148px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.07em;
+  color: var(--cyan);
+  opacity: .045;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Manrope', sans-serif;
+  white-space: nowrap;
+}
+
+/* ─── 8. Particle glow boost ──────────────────────────────────────────────── */
+
+.particle {
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--cyan) 60%, transparent) !important;
+  opacity: .62 !important;
+}
+
+/* ─── 9. Stack / project cards — subtle nebula gradient on hover ──────────── */
+
+.stack-card:hover {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent-soft) 160%, rgba(80, 50, 200, .07)),
+    color-mix(in srgb, transparent 100%, rgba(80, 50, 200, .04)) 60%,
+    transparent
+  ) !important;
+}
+.project-row:hover {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--accent-soft) 160%, rgba(60, 40, 180, .06)),
+    transparent 52%
+  ) !important;
+}
+
+/* ─── 10. Topbar wordmark glyph glow ─────────────────────────────────────── */
+
+.brand-glyph span {
+  text-shadow: 0 0 22px color-mix(in srgb, var(--cyan) 72%, transparent);
+}
+
+/* ─── 11. Timeline dot pulse ─────────────────────────────────────────────── */
+
+.timeline-dot {
+  animation: timeline-pulse 3.2s ease-in-out infinite;
+}
+.timeline-item:nth-child(2) .timeline-dot { animation-delay: -.8s; }
+.timeline-item:nth-child(3) .timeline-dot { animation-delay: -1.6s; }
+.timeline-item:nth-child(4) .timeline-dot { animation-delay: -2.4s; }
+
+@keyframes timeline-pulse {
+  0%, 100% { box-shadow: 0 0 9px color-mix(in srgb, var(--cyan) 40%, transparent); }
+  50%       { box-shadow: 0 0 18px 4px color-mix(in srgb, var(--cyan) 68%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-dot { animation: none !important; }
+}
+
+/* ─── 12. Contact orb depth ──────────────────────────────────────────────── */
+
+.orb-a {
+  box-shadow:
+    inset 0 0 110px color-mix(in srgb, var(--cyan) 10%, transparent),
+    0 0 90px color-mix(in srgb, var(--cyan) 8%, transparent),
+    inset 0 0 40px rgba(120, 50, 200, .05) !important;
+  animation: orb-breathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes orb-breathe {
+  from { opacity: .88; transform: scale(.97); }
+  to   { opacity: 1;   transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-a { animation: none !important; }
+}
+
+/* grid layout moved to skills-holo.css */

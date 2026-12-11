@@ -1,0 +1,116 @@
+/* Larger side controls, deeper projection colors, and a slow top-down materialization. */
+:root { --ray-tone: #183b55; }
+.projector-rays i {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ray-tone) 40%, transparent), color-mix(in srgb, var(--ray-tone) 18%, transparent));
+}
+.bottom-nav { padding: 12px 10px; gap: 10px; }
+.bottom-nav .nav-indicators { gap: 6px; }
+.bottom-nav .nav-indicators button { width: 108px; height: 36px; gap: 11px; padding: 0 9px; }
+.bottom-nav .nav-indicators button i { width: 10px; height: 3px; }
+.bottom-nav .nav-indicators button.selected i { width: 16px; }
+.bottom-nav .nav-label { font-size: 9px; }
+.hologram.is-materializing .holo-content { animation: reveal-from-top .9s cubic-bezier(.2,.65,.25,1) both; }
+@keyframes reveal-from-top {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  18% { opacity: 1; }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+:root[data-theme=light] {
+  --ray-tone: #315c72;
+  --cyan: #315c72;
+  --blue: #426b82;
+  --border: rgba(38, 79, 98, .54);
+  --border-hot: rgba(38, 79, 98, .82);
+  --text: #263f4d;
+  --text-strong: #193646;
+  --muted: #496574;
+  --faint: #5b7481;
+}
+:root[data-theme=light] .projector-rays i {
+  background: linear-gradient(180deg, rgba(49,92,114,.55), rgba(49,92,114,.29));
+}
+:root[data-theme=light] .hologram.is-active {
+  background: linear-gradient(145deg, rgba(220,233,239,.96), rgba(205,222,230,.94));
+  box-shadow: 0 24px 66px rgba(44,75,89,.2), 0 0 32px rgba(49,92,114,.18), inset 0 0 46px rgba(49,92,114,.08);
+}
+@media (max-width: 900px) {
+  .bottom-nav { padding: 9px 4px; }
+  .bottom-nav .nav-indicators button { width: 40px; height: 34px; padding: 0 4px; justify-content: center; }
+}
+@media (max-width: 620px) {
+  .bottom-nav { padding: 8px 3px; }
+  .bottom-nav .nav-indicators button { width: 40px; height: 36px; }
+  .bottom-nav .nav-label { font-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hologram.is-materializing .holo-content { animation-duration: .01ms; }
+}
+
+/* Reveal the complete holographic surface, frame, and text from its top edge. */
+.hologram.is-materializing {
+  animation: full-screen-materialize .68s cubic-bezier(.2,.65,.25,1) both !important;
+}
+.hologram.is-materializing .holo-content { animation: none !important; }
+@keyframes full-screen-materialize {
+  0% { clip-path: inset(0 0 100% 0); opacity: .28; filter: brightness(1.35); }
+  14% { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hologram.is-materializing { animation-duration: .01ms !important; }
+}
+
+/* Keep every section layer on the same reveal clock. */
+.hologram.is-materializing .holo-border,
+.hologram.is-materializing .holo-corner,
+.hologram.is-materializing .holo-content,
+.hologram.is-materializing .holo-header,
+.hologram.is-materializing .holo-footer {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.environment.is-reading .projector-rays i:nth-child(2) { animation-duration: 1.15s; }
+.environment.is-reading .projector-rays i:nth-child(4) { animation-duration: 1.55s; }
+
+/* Let the beam endpoint follow the bottom edge of the top-down reveal. */
+.hologram.is-materializing {
+  animation-duration: .95s !important;
+}
+.environment.is-lit .projector-rays {
+  animation: ray-track-section .95s cubic-bezier(.2,.65,.25,1) both;
+}
+@keyframes ray-track-section {
+  from { height: calc((100vh - min(70vh,704px)) / 2 + min(70vh,704px)); }
+  to { height: calc((100vh - min(70vh,704px)) / 2); }
+}
+@media (min-width: 1400px) {
+  @keyframes ray-track-section {
+    from { height: calc((100vh - 72vh) / 2 + 72vh); }
+    to { height: calc((100vh - 72vh) / 2); }
+  }
+}
+@media (max-width: 900px) {
+  @keyframes ray-track-section {
+    from { height: calc((100vh - min(72vh,700px)) / 2 + min(72vh,700px)); }
+    to { height: calc((100vh - min(72vh,700px)) / 2); }
+  }
+}
+@media (max-width: 620px) {
+  @keyframes ray-track-section {
+    from { height: calc(100dvh - 99px); }
+    to { height: 99px; }
+  }
+}
+@media (max-height: 740px) and (min-width: 621px) {
+  @keyframes ray-track-section {
+    from { height: calc((100vh - 68vh) / 2 + 68vh); }
+    to { height: calc((100vh - 68vh) / 2); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .environment.is-lit .projector-rays { animation-duration: .01ms; }
+}
+
+/* The ray shimmer is brief and frequent while a reader is actively scrolling. */
+.environment.is-reading .projector-rays i:nth-child(2) { animation-duration: .42s; }
+.environment.is-reading .projector-rays i:nth-child(4) { animation-duration: .58s; }
