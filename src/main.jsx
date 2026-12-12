@@ -14,6 +14,7 @@ import './skills-holo.css';
 import './topbar-nav.css';
 import './project-overlay.css';
 import './responsive-layout.css';
+import './immersive-ui.css';
 
 const panels = ['Home', 'About me', 'Skills', 'Projects', 'Education', 'Contact'];
 const rise = { initial: { opacity: 0, y: 13 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 } };
@@ -351,8 +352,11 @@ function App() {
   const [reading, setReading] = useState(false);
   const [openProjects, setOpenProjects] = useState(new Set());
   const readingTimer = useRef(null);
+  const environmentRef = useRef(null);
+  const topbarRef = useRef(null);
   const navRef = useRef(null);
   const navButtonRefs = useRef([]);
+  const sectionRefs = useRef([]);
   const [navAngles, setNavAngles] = useState([]);
   const [shuttingIndex, setShuttingIndex] = useState(null);
   const cardRefs = useRef([]);
@@ -367,6 +371,7 @@ function App() {
   const wheelDirection = useRef(0);
   const wheelAccumulated = useRef(0);
   const wheelNavigated = useRef(false);
+  const wheelStartedAtBoundary = useRef(false);
   const setPanelTilt = e => {
     if (e.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const panel = e.currentTarget;
@@ -399,6 +404,58 @@ function App() {
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('portfolio-theme', theme); }, [theme]);
   useEffect(() => {
+    const measureMobileProjection = () => {
+      if (!window.matchMedia('(max-width: 620px)').matches) return;
+      const environment = environmentRef.current;
+      const header = topbarRef.current;
+      const panel = navRef.current;
+      if (!panel || !panel.offsetWidth || !panel.offsetHeight) return;
+      const section = sectionRefs.current[active];
+      if (!environment || !header || !section) return;
+      const environmentRect = environment.getBoundingClientRect();
+      const headerRect = header.getBoundingClientRect();
+      const navRect = panel.getBoundingClientRect();
+      const sectionRect = section.getBoundingClientRect();
+      const px = (value, origin) => `${value - origin}px`;
+      environment.style.setProperty('--nav-ray-origin-x', px(headerRect.right, environmentRect.left));
+      environment.style.setProperty('--nav-ray-origin-y', px(headerRect.bottom, environmentRect.top));
+      for (let index = 0; index < 5; index++) {
+        const navTargetA = index < 2
+          ? { x: navRect.left + navRect.width * (index / 2), y: navRect.top }
+          : { x: navRect.right, y: navRect.top + navRect.height * ((index - 2) / 3) };
+        const navTargetB = index < 2
+          ? { x: navRect.left + navRect.width * ((index + 1) / 2), y: navRect.top }
+          : { x: navRect.right, y: navRect.top + navRect.height * ((index - 1) / 3) };
+        const navPrefix = `--nav-ray-${index + 1}`;
+        environment.style.setProperty(`${navPrefix}-a-x`, px(navTargetA.x, environmentRect.left));
+        environment.style.setProperty(`${navPrefix}-a-y`, px(navTargetA.y, environmentRect.top));
+        environment.style.setProperty(`${navPrefix}-b-x`, px(navTargetB.x, environmentRect.left));
+        environment.style.setProperty(`${navPrefix}-b-y`, px(navTargetB.y, environmentRect.top));
+
+        const sectionStart = index < 2 ? index / 2 : (index - 2) / 3;
+        const sectionEnd = index < 2 ? (index + 1) / 2 : (index - 1) / 3;
+        const sectionTarget = fraction => index < 2
+          ? { x: sectionRect.left + sectionRect.width * fraction, y: sectionRect.bottom }
+          : { x: sectionRect.left, y: sectionRect.bottom - sectionRect.height * fraction };
+        const sectionTargetA = sectionTarget(sectionStart);
+        const sectionTargetB = sectionTarget(sectionEnd);
+        const sectionPrefix = `--section-ray-${index + 1}`;
+        environment.style.setProperty(`${sectionPrefix}-a-x`, px(sectionTargetA.x, environmentRect.left));
+        environment.style.setProperty(`${sectionPrefix}-a-y`, px(sectionTargetA.y, environmentRect.top));
+        environment.style.setProperty(`${sectionPrefix}-b-x`, px(sectionTargetB.x, environmentRect.left));
+        environment.style.setProperty(`${sectionPrefix}-b-y`, px(sectionTargetB.y, environmentRect.top));
+      }
+    };
+    measureMobileProjection();
+    const projectionObserver = new ResizeObserver(measureMobileProjection);
+    if (environmentRef.current) projectionObserver.observe(environmentRef.current);
+    if (topbarRef.current) projectionObserver.observe(topbarRef.current);
+    if (navRef.current) projectionObserver.observe(navRef.current);
+    if (sectionRefs.current[active]) projectionObserver.observe(sectionRefs.current[active]);
+    window.addEventListener('resize', measureMobileProjection);
+    return () => { projectionObserver.disconnect(); window.removeEventListener('resize', measureMobileProjection); };
+  }, [active]);
+  useEffect(() => {
     const measureNavGeometry = () => {
       const panel = navRef.current;
       if (!panel || !panel.offsetWidth || !panel.offsetHeight) return;
@@ -430,7 +487,8 @@ function App() {
         };
       });
       setNavAngles(nextAngles);
-    };    measureNavGeometry();
+    };
+    measureNavGeometry();
     const observer = new ResizeObserver(measureNavGeometry);
     if (navRef.current) observer.observe(navRef.current);
     navButtonRefs.current.forEach(button => button && observer.observe(button));
@@ -463,6 +521,7 @@ function App() {
       wheelGesture.current = false;
       wheelDirection.current = 0;
       wheelAccumulated.current = 0;
+      wheelStartedAtBoundary.current = false;
       if (!lock.current) wheelNavigated.current = false;
     };
     const keepWheelGestureLocked = () => {
@@ -491,11 +550,12 @@ function App() {
       if (!delta) return;
       const direction = Math.sign(delta);
       const startsGesture = !wheelGesture.current;
+      const directionChanged = !startsGesture && direction !== wheelDirection.current;
       if (startsGesture) {
         wheelDirection.current = direction;
         wheelAccumulated.current = 0;
         wheelNavigated.current = false;
-      } else if (direction !== wheelDirection.current) {
+      } else if (directionChanged) {
         if (wheelNavigated.current) { e.preventDefault(); keepWheelGestureLocked(); return; }
         wheelDirection.current = direction;
         wheelAccumulated.current = 0;
@@ -519,8 +579,9 @@ function App() {
       const atTop = !cardCanScroll || card.scrollTop <= 0;
       const atBottom = !cardCanScroll || card.scrollTop + card.clientHeight >= card.scrollHeight - 2;
       const canScrollFurther = cardCanScroll && (direction < 0 ? !atTop : !atBottom);
+      if (startsGesture || directionChanged) wheelStartedAtBoundary.current = direction < 0 ? atTop : atBottom;
 
-      // Do not carry intensity accumulated while browsing content toward the section edge.
+      // A gesture that starts in the content must finish before section navigation is allowed.
       if (canScrollFurther) {
         wheelAccumulated.current = 0;
         return;
@@ -528,6 +589,7 @@ function App() {
 
       // Only hard input that begins at the matching content boundary can change sections.
       e.preventDefault();
+      if (!wheelStartedAtBoundary.current) { wheelAccumulated.current = 0; return; }
       wheelAccumulated.current += Math.abs(deltaY);
       if (Math.abs(deltaY) >= HARD_WHEEL_DELTA || wheelAccumulated.current >= HARD_GESTURE_DELTA) {
         wheelNavigated.current = true;
@@ -545,12 +607,40 @@ function App() {
 
   const openProject = id => setOpenProjects(s => { const n = new Set(s); n.add(id); return n; });
   const closeProject = id => setOpenProjects(s => { const n = new Set(s); n.delete(id); return n; });
+  const handleTouchStart = e => {
+    const touch = e.touches[0];
+    const target = e.target instanceof Element ? e.target : null;
+    const card = target?.closest('.holo-content');
+    const overflowY = card ? getComputedStyle(card).overflowY : 'hidden';
+    const canScroll = card && card.scrollHeight > card.clientHeight && ['auto', 'scroll'].includes(overflowY);
+    touchStart.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      card,
+      section: active,
+      atTop: !canScroll || card.scrollTop <= 2,
+      atBottom: !canScroll || card.scrollTop + card.clientHeight >= card.scrollHeight - 2,
+    };
+  };
+  const handleTouchEnd = e => {
+    const gesture = touchStart.current;
+    touchStart.current = null;
+    if (!gesture || !gesture.card || gesture.section !== active || lock.current || openProjects.size > 0) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - gesture.x;
+    const dy = touch.clientY - gesture.y;
+    if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.12) {
+      const movingDown = dy < 0;
+      const startedAtBoundary = movingDown ? gesture.atBottom : gesture.atTop;
+      if (startedAtBoundary) navigate(active + (movingDown ? 1 : -1));
+    }
+  };
 
-  return <main className={`environment ${transitioning ? 'is-transitioning' : ''} ${materializing ? 'is-lit' : ''} ${reading ? 'is-reading' : ''}`} onTouchStart={e => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={e => { if (!touchStart.current) return; const dx = e.changedTouches[0].clientX - touchStart.current.x, dy = e.changedTouches[0].clientY - touchStart.current.y; if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx) * 1.12) navigate(active + (dy < 0 ? 1 : -1)); else if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.12) navigate(active + (dx < 0 ? 1 : -1)); touchStart.current = null; }}>
+  return <main ref={environmentRef} className={`environment ${transitioning ? 'is-transitioning' : ''} ${materializing ? 'is-lit' : ''} ${reading ? 'is-reading' : ''}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <div className="aurora-a" aria-hidden="true" /><div className="aurora-b" aria-hidden="true" /><div className="aurora-c" aria-hidden="true" /><div className="ambient ambient-one" /><div className="ambient ambient-two" /><div className="atmosphere-bloom" aria-hidden="true" /><div className="env-grid" /><div className="particle particle-a" /><div className="particle particle-b" /><div className="particle particle-c" />{Array.from({ length: 26 }, (_, i) => <i aria-hidden="true" key={i} className="dust-particle" style={{ left: `${(i * 37 + 13) % 100}%`, top: `${(i * 53 + 9) % 96}%`, animationDelay: `${-(i % 11)}s`, animationDuration: `${10 + (i % 8)}s` }} />)}<div className="connector connector-a" /><div className="connector connector-b" /><div className="projector-rays" aria-hidden="true"><i /><i /><i /><i /><i /></div><div className="atmosphere-grain" aria-hidden="true" />
-    <header className="topbar"><a className="wordmark" href="#" onClick={e => { e.preventDefault(); navigate(0); }} aria-label="Jhon Rix P. Begontes home"><span className="brand-glyph">j<span>.</span></span><span className="brand-name">JHON RIX P. BEGONTES <i>PERSONAL PORTFOLIO</i></span></a><ThemeToggle theme={theme} onToggle={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} /></header>
+    <header ref={topbarRef} className="topbar"><a className="wordmark" href="#" onClick={e => { e.preventDefault(); navigate(0); }} aria-label="Jhon Rix P. Begontes home"><span className="brand-glyph">j<span>.</span></span><span className="brand-name">JHON RIX P. BEGONTES <i>PERSONAL PORTFOLIO</i></span></a><ThemeToggle theme={theme} onToggle={() => setTheme(t => t === 'dark' ? 'light' : 'dark')} /></header>
     <section className="stage" aria-label="Portfolio displays" aria-roledescription="carousel"><div className="horizon-line" /><div className="display-track" style={{ transform: `translate3d(-${active * ((window.innerWidth <= 620 ? window.innerWidth * .9 : window.innerWidth <= 900 ? window.innerWidth * .88 : Math.min(window.innerWidth * .84, 1020)) + (window.innerWidth <= 620 ? 17 : window.innerWidth <= 900 ? 25 : 36))}px, 0, 0)` }}>
-      {contents.map((Content, i) => <article key={panels[i]} onPointerMove={setPanelTilt} onPointerLeave={resetPanelTilt} className={`hologram ${i === active ? 'is-active' : 'is-inactive'} ${shuttingIndex === i ? 'is-shutting' : ''} ${materializing && i === active ? 'is-materializing' : ''}`} aria-hidden={i !== active} inert={i !== active} aria-label={`${panels[i]} display`}><div className="holo-border" /><div className="holo-corner corner-tl" /><div className="holo-corner corner-tr" /><div className="holo-corner corner-bl" /><div className="holo-corner corner-br" /><div className="holo-header"><div className="holo-title"><span className="holo-led" /> HOLOGRAPHIC INTERFACE <span className="holo-divider">/</span> <span>{String(i + 1).padStart(2, '0')} {panels[i].toUpperCase()}</span></div><div className="holo-status"><Wifi size={12} /><span>CONNECTED</span><span className="holo-status-dot" /></div></div><div className="holo-content" ref={el => cardRefs.current[i] = el} onScroll={() => { setReading(true); clearTimeout(readingTimer.current); readingTimer.current = window.setTimeout(() => setReading(false), 520); }}><div className="panel-inner"><Content onNavigate={navigate} onOpenProject={openProject} /></div></div><div className="holo-footer"><span>JB<span className="footer-mark">.</span> <i>JHON RIX P. BEGONTES</i></span><span className="footer-center"><i /> PROJECTION ACTIVE</span></div><div className="scanline" /></article>)}
+      {contents.map((Content, i) => <article key={panels[i]} ref={el => sectionRefs.current[i] = el} onPointerMove={setPanelTilt} onPointerLeave={resetPanelTilt} className={`hologram ${i === active ? 'is-active' : 'is-inactive'} ${shuttingIndex === i ? 'is-shutting' : ''} ${materializing && i === active ? 'is-materializing' : ''}`} aria-hidden={i !== active} inert={i !== active} aria-label={`${panels[i]} display`}><div className="holo-border" /><div className="holo-corner corner-tl" /><div className="holo-corner corner-tr" /><div className="holo-corner corner-bl" /><div className="holo-corner corner-br" /><div className="holo-header"><div className="holo-title"><span className="holo-led" /> HOLOGRAPHIC INTERFACE <span className="holo-divider">/</span> <span>{String(i + 1).padStart(2, '0')} {panels[i].toUpperCase()}</span></div><div className="holo-status"><Wifi size={12} /><span>CONNECTED</span><span className="holo-status-dot" /></div></div><div className="holo-content" ref={el => cardRefs.current[i] = el} onScroll={() => { setReading(true); clearTimeout(readingTimer.current); readingTimer.current = window.setTimeout(() => setReading(false), 520); }}><div className="panel-inner"><Content onNavigate={navigate} onOpenProject={openProject} /></div></div><div className="holo-footer"><span>JB<span className="footer-mark">.</span> <i>JHON RIX P. BEGONTES</i></span><span className="footer-center"><i /> PROJECTION ACTIVE</span></div><div className="scanline" /></article>)}
     </div></section>
     <div className="side-annotation"><span>DESIGNING WITH INTENTION</span><i /><span>BUILDING FOR PEOPLE</span></div>
     <div className="nav-projector-rays" aria-hidden="true"><i /><i /><i /><i /><i /></div>
