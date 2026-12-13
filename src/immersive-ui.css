@@ -305,3 +305,295 @@
     background: radial-gradient(circle farthest-corner at 100% var(--mobile-header-bottom-y), var(--beam-0) 0, var(--beam-1) 38%, var(--beam-2) 100%);
   }
 }
+
+/* ── 12. Phones: stronger, taller nav beams ── */
+@media (max-width: 620px) {
+  :root { --mobile-header-nav-gap: 30px; }
+  .environment .nav-projector-rays { opacity: .95; }
+  :root[data-theme="light"] .environment .nav-projector-rays { opacity: .85; }
+  .environment .nav-projector-rays i:nth-child(n) {
+    background: radial-gradient(circle 440px at 100% var(--mobile-header-bottom-y), var(--beam-0) 0, var(--beam-1) 55%, var(--beam-2) 100%);
+  }
+  .environment .nav-projector-rays i:nth-child(1) { opacity: .95; }
+  .environment .nav-projector-rays i:nth-child(2) { opacity: .8; }
+  .environment .nav-projector-rays i:nth-child(3) { opacity: .65; }
+  .environment .nav-projector-rays i:nth-child(4) { opacity: .5; }
+  .environment .nav-projector-rays i:nth-child(5) { opacity: .38; }
+  /* Small lens glow where the beams start, under the header's right corner */
+  .nav-projector-rays::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--mobile-header-bottom-y) - 22px);
+    right: -34px;
+    width: 76px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--beam-0), transparent 68%);
+  }
+}
+@media (max-width: 620px) and (max-height: 480px) {
+  :root { --mobile-header-nav-gap: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   13. TABLET DESIGN (621–900px, and portrait up to 1100px)
+   Horizontal labelled nav dock under the header, a large projected card,
+   beams from the bottom-left corner (cards) and header corner (nav),
+   two-column content at a comfortable reading size.
+   ═══════════════════════════════════════════════════════════════════════ */
+@keyframes tab-ray-on { from { opacity: 0; } to { opacity: .9; } }
+
+@media (min-width: 621px) and (max-width: 900px),
+       (min-width: 621px) and (max-width: 1100px) and (orientation: portrait) {
+  :root {
+    --tb-topbar: 72px;
+    --tb-nav-h: 58px;
+    --tb-nav-top: calc(var(--tb-topbar) + 28px);
+    --tb-stage-top: calc(var(--tb-nav-top) + var(--tb-nav-h) + 30px);
+    --tb-bottom: 44px;
+    --tb-left: 52px;
+    --tb-right: 28px;
+    --display-shift: 0px;
+    --display-width: calc(100vw - var(--tb-left) - var(--tb-right));
+    --display-height: min(1100px, calc(100dvh - var(--tb-stage-top) - var(--tb-bottom)));
+    --nav-outer-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    --ray-left: var(--tb-left);
+    --ray-w: var(--display-width);
+    --ray-h: var(--display-height);
+    --ray-bottom-y: calc(100% - var(--tb-bottom));
+  }
+  .environment { min-height: 0; }
+  .side-annotation { display: none; }
+  .topbar { height: var(--tb-topbar); padding-inline: 36px; }
+
+  /* Large card, flush with the stage bottom so beam targets are exact */
+  .stage { top: var(--tb-stage-top); bottom: var(--tb-bottom); align-items: flex-end; overflow: visible; perspective: none; }
+  .display-track { width: var(--display-width); height: auto; margin-inline: auto var(--tb-right) !important; }
+  .hologram { width: 100%; height: var(--display-height); min-height: 0; max-height: none; }
+
+  /* Horizontal nav dock with full labels */
+  .bottom-nav,
+  .bottom-nav:hover,
+  .bottom-nav:focus-within {
+    position: absolute; z-index: 7;
+    top: var(--tb-nav-top); bottom: auto;
+    left: var(--tb-left); right: var(--tb-right);
+    width: auto; min-width: 0; height: var(--tb-nav-h);
+    padding: 4px 6px;
+    flex-direction: row; align-items: center; gap: 0;
+    transform: none; animation: none;
+  }
+  .bottom-nav .nav-indicators { width: 100%; display: flex; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 4px; }
+  .bottom-nav .nav-indicators button {
+    width: auto !important; min-width: 0; min-height: 0; height: 100%;
+    flex: 1 1 0; padding: 0 6px; margin: 0 !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+    clip-path: none !important; transform: none;
+  }
+  .bottom-nav .nav-indicators button i { order: 1; width: 12px; height: 2px; transform: none; }
+  .bottom-nav .nav-indicators button.selected { background: color-mix(in srgb, var(--cyan) 13%, transparent); }
+  .bottom-nav .nav-label,
+  .bottom-nav .nav-indicators button.selected .nav-label,
+  .bottom-nav .nav-indicators button:hover .nav-label,
+  .bottom-nav .nav-indicators button:focus-visible .nav-label {
+    display: block; position: static; opacity: 1; transform: none;
+    font-size: 12px; letter-spacing: .03em; white-space: nowrap; text-overflow: clip;
+  }
+  .bottom-nav .nav-label::after { display: none; content: none; }
+
+  /* Card beams: from the bottom-left screen corner onto the card's left and bottom edges */
+  .projector-rays { inset: 0; width: 100%; height: 100%; transform: none; perspective: none; transform-style: flat; opacity: .9; filter: none; }
+  .environment.is-lit .projector-rays { animation: tab-ray-on .72s ease-out both; }
+  .projector-rays::before {
+    content: ''; position: absolute; left: -54px; bottom: -54px; width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, var(--beam-0), transparent 66%);
+  }
+  .environment .projector-rays i:nth-child(n) {
+    left: 0; top: 0; width: 100%; height: 100%; transform: none;
+    background: radial-gradient(circle farthest-corner at 0 100%, var(--beam-0) 0, var(--beam-1) 38%, var(--beam-2) 100%);
+    clip-path: polygon(0 100%,
+      var(--ray-left) calc(var(--ray-bottom-y) - var(--f) * var(--ray-h)),
+      var(--ray-left) var(--ray-bottom-y),
+      calc(var(--ray-left) + var(--f) * var(--ray-w)) var(--ray-bottom-y));
+  }
+  .environment .projector-rays i:nth-child(1) { --f: .22; }
+  .environment .projector-rays i:nth-child(2) { --f: .42; }
+  .environment .projector-rays i:nth-child(3) { --f: .62; }
+  .environment .projector-rays i:nth-child(4) { --f: .82; }
+  .environment .projector-rays i:nth-child(5) { --f: 1; }
+
+  /* Nav beams: from the header's lower-right corner onto the nav dock */
+  .nav-projector-rays { inset: 0; width: 100%; height: 100%; transform: none; perspective: none; opacity: .95; }
+  .nav-projector-rays::before {
+    content: ''; position: absolute; top: calc(var(--tb-topbar) - 18px); right: -30px; width: 64px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle, var(--beam-0), transparent 68%);
+  }
+  .environment .nav-projector-rays i:nth-child(n) {
+    left: 0; top: 0; width: 100%; height: 100%; transform: none;
+    background: radial-gradient(circle 760px at 100% var(--tb-topbar), var(--beam-0) 0, var(--beam-1) 55%, var(--beam-2) 100%);
+    clip-path: polygon(100% var(--tb-topbar),
+      calc(var(--tb-left) + var(--a) * (100% - var(--tb-left) - var(--tb-right))) var(--tb-nav-top),
+      calc(var(--tb-left) + var(--b) * (100% - var(--tb-left) - var(--tb-right))) var(--tb-nav-top));
+  }
+  .environment .nav-projector-rays i:nth-child(1) { --a: .80; --b: .88; opacity: .95; }
+  .environment .nav-projector-rays i:nth-child(2) { --a: .60; --b: .70; opacity: .8; }
+  .environment .nav-projector-rays i:nth-child(3) { --a: .40; --b: .52; opacity: .65; }
+  .environment .nav-projector-rays i:nth-child(4) { --a: .20; --b: .34; opacity: .5; }
+  .environment .nav-projector-rays i:nth-child(5) { --a: 0;   --b: .16; opacity: .38; }
+
+  /* Home: bigger, balanced two-column hero */
+  .intro-layout { width: 100%; max-width: none; padding: 56px 52px 76px; grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr); gap: 20px; }
+  .intro-copy h1 { font-size: clamp(44px, 5.9vw, 78px); }
+  .intro-copy .eyebrow { font-size: 10px; }
+  .intro-copy .lede { max-width: 470px; font-size: 16px; line-height: 1.75; }
+  .intro-actions .pill-button { font-size: 13px; padding: 13px 18px; }
+  .portrait-stage { transform: none; height: auto; min-height: 0; }
+  .portrait-frame { width: 240px; height: 312px; }
+  .portrait-art { height: 258px; }
+  .portrait-orbit.orbit-one { width: 320px; height: 195px; }
+  .portrait-orbit.orbit-two { width: 270px; height: 350px; }
+  .float-note { font-size: 10px; }
+  .intro-bottom { left: 52px; right: 40px; bottom: 28px; font-size: 10px; }
+
+  /* Other sections: title block peeks, body starts in view, text is readable */
+  .section-content { max-width: none; padding: 52px 52px 48px; }
+  .hologram:not(:first-child) .section-heading { min-height: min(34dvh, 340px); }
+  .hologram:not(:first-child) .section-heading h2 { font-size: clamp(56px, 9vw, 84px); }
+  .hologram:not(:first-child) .lede,
+  .hologram:not(:first-child) .about-main > p:not(.lede),
+  .hologram:not(:first-child) .timeline-body p,
+  .hologram:not(:first-child) .learning-card p,
+  .hologram:not(:first-child) .stack-intro p { font-size: 16px; line-height: 1.8; }
+  .about-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 40px; }
+  .hologram:not(:first-child) .profile-detail b { font-size: 14px; }
+  .profile-detail span, .mono-label, .timeline-type { font-size: 10px; }
+
+  .stack-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 18px; }
+  .stack-card { padding: 22px 20px 20px; }
+  .stack-card h3 { font-size: 18px; }
+  .holo-chip, .stack-items .tech-chip { height: 42px; }
+  .holo-chip-front, .hologram:not(:first-child) .tech-chip { font-size: 13px; }
+  .holo-chip-use { font-size: 9.5px; }
+
+  .project-row { grid-template-columns: 190px 1fr; gap: 24px; padding: 16px; min-height: 150px; }
+  .project-thumb { min-height: 130px; }
+  .hologram:not(:first-child) .project-info h3 { font-size: 22px; }
+  .hologram:not(:first-child) .project-info > p { font-size: 15px; max-width: 520px; }
+  .project-tags span { font-size: 10px; padding: 5px 8px; }
+  .project-kind { font-size: 10px; }
+
+  .timeline-item { grid-template-columns: 130px 1fr 30px; }
+  .timeline:before { left: 129px; }
+  .timeline-dot { left: 125px; }
+  .hologram:not(:first-child) .timeline-body h3 { font-size: 20px; }
+  .timeline-place { font-size: 13px; }
+
+  .contact-content { padding: 36px 10% 28px; }
+  .hologram:not(:first-child) .contact-content h2 { min-height: min(34dvh, 340px); font-size: clamp(56px, 9vw, 84px); }
+  .hologram:not(:first-child) .contact-content > .lede { font-size: 17px; }
+  .contact-email { font-size: 24px; }
+  .social-links a, .social-links a.github-social-link { font-size: 13px; }
+  .contact-bottom { font-size: 10px; }
+  .holo-header, .holo-footer { font-size: 10px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   14. UNIFIED CONTENT STYLES — one type scale, spacing and card style for
+   every section on every device. Only the column layout reflows.
+   Keep this block LAST so it wins over the device-specific blocks above.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --c-pad-x: clamp(20px, 5.2vw, 56px);
+  --c-pad-y: clamp(28px, 5vw, 52px);
+  --fs-hero: clamp(40px, 3.2vw + 20px, 68px);
+  --fs-h2: clamp(42px, 3.6vw + 22px, 80px);
+  --fs-lede: clamp(15px, .35vw + 13.5px, 17px);
+  --fs-body: clamp(14px, .3vw + 12.8px, 16px);
+  --fs-small: clamp(13px, .2vw + 12px, 14px);
+  --fs-card-title: clamp(17px, .5vw + 14px, 20px);
+  --fs-quote: clamp(17px, .6vw + 14px, 21px);
+  --fs-label: 10px;
+  --fs-chip: 12.5px;
+  --card-pad: clamp(14px, 2.2vw, 22px);
+  --tl-col: clamp(88px, 14vw, 130px);
+}
+
+/* Frame text */
+.holo-header, .holo-footer, .holo-title, .holo-status { font-size: var(--fs-label); }
+.eyebrow, .intro-copy .eyebrow, .mono-label, .timeline-type, .profile-detail span, .project-kind,
+.learning-live, .stack-footer, .contact-bottom, .quote-block small, .projects-note,
+.intro-bottom, .float-note, .mono-note { font-size: var(--fs-label); }
+
+/* Home */
+.intro-copy h1 { font-size: var(--fs-hero); }
+.intro-copy .lede { font-size: var(--fs-lede); line-height: 1.75; }
+.intro-actions .pill-button { font-size: 13px; min-height: 44px; padding: 12px 18px; }
+@media (max-height: 760px) and (min-width: 701px) {
+  .intro-copy h1 { font-size: clamp(38px, 4.4vw, 54px); }
+  .intro-copy .lede { font-size: 14px; line-height: 1.55; }
+}
+
+/* Section frame and title block */
+.section-content { max-width: min(100%, 1000px); padding: var(--c-pad-y) var(--c-pad-x) calc(var(--c-pad-y) * .85); }
+.hologram:not(:first-child) .section-heading { min-height: min(36dvh, 340px); margin-bottom: 0; }
+.hologram:not(:first-child) .section-heading h2,
+.hologram:not(:first-child) .contact-content h2 { font-size: var(--fs-h2); line-height: 1.04; }
+.hologram:not(:first-child) .contact-content h2 { min-height: min(36dvh, 340px) !important; margin-top: 0; }
+
+/* Body copy */
+.hologram:not(:first-child) .lede,
+.hologram:not(:first-child) .about-main .lede,
+.hologram:not(:first-child) .contact-content > .lede { font-size: var(--fs-lede); line-height: 1.75; }
+.hologram:not(:first-child) .about-main > p:not(.lede),
+.hologram:not(:first-child) .timeline-body p,
+.hologram:not(:first-child) .learning-card p,
+.hologram:not(:first-child) .stack-intro p { font-size: var(--fs-body); line-height: 1.75; }
+.hologram:not(:first-child) .quote-block p { font-size: var(--fs-quote); }
+
+/* About */
+.about-grid { gap: clamp(24px, 4vw, 40px); }
+@media (min-width: 621px) { .about-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); } }
+.about-aside { display: block; }
+.profile-card, .stack-card, .project-row, .learning-card { padding: var(--card-pad); }
+.hologram:not(:first-child) .profile-detail b { font-size: var(--fs-small); }
+.profile-name { font-size: 16px; }
+.profile-role { font-size: 12px; }
+
+/* Skills: same card anatomy everywhere (the phone layout used to inline the title) */
+.hologram:not(:first-child) .stack-card h3 { display: block; margin: 14px 0 13px; font-size: var(--fs-card-title); vertical-align: baseline; }
+.stack-card-head { display: flex; gap: 0; }
+.stack-card-head .mono-label { margin-left: 0; }
+.holo-chip, .stack-items .tech-chip { height: 40px; }
+.holo-chip-front, .hologram:not(:first-child) .tech-chip { font-size: var(--fs-chip); }
+.holo-chip-use { font-size: 9.5px; }
+.stack-intro p { max-width: 520px; }
+
+/* Projects */
+.project-row { grid-template-columns: clamp(96px, 18vw, 190px) 1fr; gap: clamp(14px, 2.4vw, 24px); }
+.project-thumb { min-height: clamp(96px, 16vw, 130px); }
+.hologram:not(:first-child) .project-info h3 { font-size: var(--fs-card-title); }
+.hologram:not(:first-child) .project-info > p { font-size: var(--fs-small); line-height: 1.7; max-width: 520px; }
+.project-tags span { font-size: var(--fs-label); padding: 5px 8px; }
+
+/* Education */
+.timeline-item { grid-template-columns: var(--tl-col) minmax(0, 1fr); }
+@media (min-width: 621px) { .timeline-item { grid-template-columns: var(--tl-col) minmax(0, 1fr) 30px; } }
+.timeline:before { left: calc(var(--tl-col) - 1px); }
+.timeline-dot { left: calc(var(--tl-col) - 5px); }
+.hologram:not(:first-child) .timeline-body h3 { font-size: var(--fs-card-title); }
+.timeline-place { font-size: var(--fs-small); }
+
+/* Contact */
+.contact-content { padding: var(--c-pad-y) var(--c-pad-x) calc(var(--c-pad-y) * .6); }
+.contact-email { font-size: clamp(16px, 2vw + 8px, 24px); }
+.social-links a, .social-links a.github-social-link { font-size: 13px; }
+
+/* Refinements to the unified block */
+:root { --tl-col: clamp(100px, 14vw, 130px); }
+.project-row { grid-template-columns: clamp(104px, 18vw, 190px) minmax(0, 1fr); }
+.project-thumb { aspect-ratio: 4 / 3; min-height: 0; align-self: start; }
+.stack-card-head { gap: 8px; }
+.stack-card-head .mono-label { text-align: right; }
+@media (max-width: 620px) {
+  .intro-bottom { letter-spacing: .05em; white-space: nowrap; }
+  .intro-bottom .bottom-rule, .intro-bottom .hint-chevron { display: none; }
+}
